@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfect Egg Timer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        header {
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #e74c3c;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+
+        .egg-types {
+            display: flex;
+            justify-content: space-between;
+            margin: 30px 0;
+            gap: 15px;
+        }
+
+        .egg-type {
+            flex: 1;
+            padding: 20px;
+            border: 2px solid #ddd;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f9f9f9;
+        }
+
+        .egg-type:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .egg-type.active {
+            border-color: #e74c3c;
+            background: #fff0eb;
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.2);
+        }
+
+        .egg-type h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .egg-type p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .timer-display {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #e74c3c;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #ecf0f1;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(45deg, #e74c3c, #ff7675);
+            width: 0%;
+            transition: width 1s linear;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        #start-btn {
+            background: linear-gradient(45deg, #e74c3c, #ff7675);
+            color: white;
+        }
+
+        #reset-btn {
+            background: #ecf0f1;
+            color: #7f8c8d;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .egg-image {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+
+        .egg {
+            width: 100%;
+            height: 100%;
+            background: white;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #f1f1f1;
+        }
+
+        .yolk {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background: #ffd700;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.5s ease;
+            box-shadow: inset 0 0 10px rgba(255, 140, 0, 0.5);
+        }
+
+        @keyframes boil {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.2); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .boiling .yolk {
+            animation: boil 1s ease-in-out infinite;
+        }
+
+        .result-message {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            background: #f8f9fa;
+            color: #e74c3c;
+        }
+
+        .result-message.show {
+            opacity: 1;
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 15px;
+            gap: 10px;
+        }
+
+        .volume-control label {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+
+        .volume-slider {
+            width: 100px;
+            -webkit-appearance: none;
+            height: 5px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #e74c3c;
+            cursor: pointer;
+        }
+
+        footer {
+            margin-top: 30px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            .egg-types {
+                flex-direction: column;
+            }
+
+            .egg-type {
+                margin-bottom: 10px;
+            }
+
+            .timer-display {
+                font-size: 3rem;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-egg"></i> Perfect Egg Timer</h1>
+            <p class="subtitle">Get your eggs boiled just the way you like them</p>
+        </header>
+
+        <div class="egg-image">
+            <div class="egg">
+                <div class="yolk"></div>
+            </div>
+        </div>
+
+        <div class="egg-types">
+            <div class="egg-type active" data-time="360">
+                <h3><i class="fas fa-egg"></i> Soft Boiled</h3>
+                <p>6 minutes<br>Runny yolk</p>
+            </div>
+            <div class="egg-type" data-time="420">
+                <h3><i class="fas fa-egg"></i> Medium Boiled</h3>
+                <p>7 minutes<br>Creamy yolk</p>
+            </div>
+            <div class="egg-type" data-time="480">
+                <h3><i class="fas fa-egg"></i> Hard Boiled</h3>
+                <p>8 minutes<br>Firm yolk</p>
+            </div>
+        </div>
+
+        <div class="timer-display" id="timer">06:00</div>
+
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+
+        <div class="controls">
+            <button id="start-btn"><i class="fas fa-play"></i> Start Timer</button>
+            <button id="reset-btn"><i class="fas fa-redo"></i> Reset</button>
+        </div>
+
+        <div class="volume-control">
+            <label for="volume"><i class="fas fa-volume-up"></i> Alarm Volume:</label>
+            <input type="range" id="volume" class="volume-slider" min="0" max="1" step="0.1" value="0.7">
+        </div>
+
+        <div class="result-message" id="result-message"></div>
+
+        <footer>
+            <p>Your perfect egg is just a timer away!</p>
+        </footer>
+    </div>
+
+    <!-- Hidden audio element for alarm sound -->
+    <audio id="alarm-sound" src="funny-alarm-317531.mp3"></audio>
+
+    <script>
+        // Timer functionality
+        let timer;
+        let totalSeconds = 360; // 6 minutes default
+        let remainingSeconds = totalSeconds;
+        let isRunning = false;
+
+        const eggTypes = document.querySelectorAll('.egg-type');
+        const timerDisplay = document.getElementById('timer');
+        const startBtn = document.getElementById('start-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const progressBar = document.getElementById('progress');
+        const yolk = document.querySelector('.yolk');
+        const eggImage = document.querySelector('.egg-image');
+        const resultMessage = document.getElementById('result-message');
+        const alarmSound = document.getElementById('alarm-sound');
+        const volumeSlider = document.getElementById('volume');
+
+        // Set initial alarm volume
+        alarmSound.volume = volumeSlider.value;
+
+        // Update volume when slider changes
+        volumeSlider.addEventListener('input', () => {
+            alarmSound.volume = volumeSlider.value;
+        });
+
+        // Egg type selection
+        eggTypes.forEach(type => {
+            type.addEventListener('click', () => {
+                eggTypes.forEach(t => t.classList.remove('active'));
+                type.classList.add('active');
+                totalSeconds = parseInt(type.dataset.time);
+                resetTimer();
+            });
+        });
+
+        // Format time display
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // Update timer display
+        function updateDisplay() {
+            timerDisplay.textContent = formatTime(remainingSeconds);
+            const progressPercent = ((totalSeconds - remainingSeconds) / totalSeconds) * 100;
+            progressBar.style.width = progressPercent + '%';
+        }
+
+        // Play alarm sound
+        function playAlarm() {
+            alarmSound.currentTime = 0;
+            alarmSound.play();
+
+            // Stop alarm after 5 seconds
+            setTimeout(() => {
+                alarmSound.pause();
+            }, 5000);
+        }
+
+        // Start timer
+        function startTimer() {
+            if (isRunning) {
+                clearInterval(timer);
+                isRunning = false;
+                startBtn.innerHTML = '<i class="fas fa-play"></i> Start Timer';
+                eggImage.classList.remove('boiling');
+            } else {
+                isRunning = true;
+                startBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+                eggImage.classList.add('boiling');
+
+                // Hide any previous result message
+                resultMessage.classList.remove('show');
+
+                timer = setInterval(() => {
+                    remainingSeconds--;
+                    updateDisplay();
+
+                    if (remainingSeconds <= 0) {
+                        clearInterval(timer);
+                        isRunning = false;
+                        eggImage.classList.remove('boiling');
+                        startBtn.innerHTML = '<i class="fas fa-play"></i> Start Timer';
+
+                        // Show completion message based on egg type
+                        const activeType = document.querySelector('.egg-type.active h3').textContent;
+                        resultMessage.textContent = `Your ${activeType} egg is ready! 🎉`;
+                        resultMessage.classList.add('show');
+
+                        // Play alarm sound
+                        playAlarm();
+                    }
+                }, 1000);
+            }
+        }
+
+        // Reset timer
+        function resetTimer() {
+            clearInterval(timer);
+            isRunning = false;
+            remainingSeconds = totalSeconds;
+            updateDisplay();
+            startBtn.innerHTML = '<i class="fas fa-play"></i> Start Timer';
+            eggImage.classList.remove('boiling');
+            resultMessage.classList.remove('show');
+
+            // Stop alarm if it's playing
+            alarmSound.pause();
+        }
+
+        // Event listeners
+        startBtn.addEventListener('click', startTimer);
+        resetBtn.addEventListener('click', resetTimer);
+
+        // Initialize display
+        updateDisplay();
+    </script>
+</body>
+</html>
